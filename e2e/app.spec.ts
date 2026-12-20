@@ -17,13 +17,13 @@ test.describe('Kosan Gading Surya & Christ Laundry Super-App', () => {
 
     // Invalid credentials should show error
     await page.getByLabel('Email / Username').fill('wrong@gadingsurya.id');
-    await page.getByLabel('Kata Sandi').fill('invalid');
+    await page.getByLabel('Kata Sandi', { exact: true }).fill('invalid');
     await page.getByRole('button', { name: 'Masuk' }).click();
     await expect(page.getByRole('alert')).toContainText('Email atau kata sandi salah.');
 
     // Valid unified admin credentials
     await page.getByLabel('Email / Username').fill(ADMIN_EMAIL);
-    await page.getByLabel('Kata Sandi').fill(ADMIN_PASS);
+    await page.getByLabel('Kata Sandi', { exact: true }).fill(ADMIN_PASS);
     await page.getByRole('button', { name: 'Masuk' }).click();
 
     // Kosan Beranda
@@ -59,7 +59,7 @@ test.describe('Kosan Gading Surya & Christ Laundry Super-App', () => {
     await expect(page.getByAltText('Christ Laundry')).toBeVisible();
 
     await page.getByLabel('Email / Username').fill(ADMIN_EMAIL);
-    await page.getByLabel('Kata Sandi').fill(ADMIN_PASS);
+    await page.getByLabel('Kata Sandi', { exact: true }).fill(ADMIN_PASS);
     await page.getByRole('button', { name: 'Masuk' }).click();
 
     await expect(page.getByText('Manajemen Laundry')).toBeVisible();
