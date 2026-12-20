@@ -199,4 +199,59 @@ export const laundryRepository = {
       [order.status, order.payMethod, order.paidDate, order.proof, order.id],
     );
   },
+
+  async restoreAll(snapshot: LaundrySnapshot): Promise<void> {
+    if (!dbService.isAvailable()) {
+      saveFallbackSnapshot(snapshot);
+      return;
+    }
+
+    await dbService.run('DELETE FROM laundry_order_items');
+    await dbService.run('DELETE FROM laundry_orders');
+    await dbService.run('DELETE FROM laundry_service_vars');
+    await dbService.run('DELETE FROM laundry_satuan_items');
+
+    for (const v of [...snapshot.varsKiloan, ...snapshot.varsSatuan]) {
+      await dbService.run(
+        'INSERT OR REPLACE INTO laundry_service_vars (id, category, name, price, unit) VALUES (?, ?, ?, ?, ?)',
+        [v.id, v.category, v.name, v.price, v.unit],
+      );
+    }
+
+    for (const s of snapshot.satuanItems) {
+      await dbService.run('INSERT OR REPLACE INTO laundry_satuan_items (id, name, price, unit) VALUES (?, ?, ?, ?)', [
+        s.id,
+        s.name,
+        s.price,
+        s.unit,
+      ]);
+    }
+
+    for (const o of snapshot.orders) {
+      await dbService.run(
+        `INSERT OR REPLACE INTO laundry_orders (id, room_id, resident_name, total, status, pay_method, paid_date, proof_image_b64, order_month, order_year, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          o.id,
+          o.roomId,
+          o.residentName,
+          o.total,
+          o.status,
+          o.payMethod,
+          o.paidDate,
+          o.proof,
+          o.month,
+          o.year,
+          o.createdAt,
+        ],
+      );
+      for (const item of o.items) {
+        await dbService.run(
+          `INSERT OR REPLACE INTO laundry_order_items (id, order_id, item_type, description, qty, unit, subtotal)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [item.id, o.id, item.type, item.desc, item.qty, item.unit, item.subtotal],
+        );
+      }
+    }
+  },
 };

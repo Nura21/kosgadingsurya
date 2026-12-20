@@ -81,6 +81,7 @@ interface KosanContextValue {
   addSkClause: (text: string) => void;
   removeSkClause: (index: number) => void;
   savePaymentConfig: (config: PaymentConfig) => void;
+  restoreSnapshot: (data: KosanSnapshot & { paymentConfig: PaymentConfig }) => Promise<void>;
 }
 
 const KosanContext = createContext<KosanContextValue | null>(null);
@@ -560,6 +561,32 @@ export const KosanProvider: React.FC<{ dbReady: boolean; children: React.ReactNo
     void settingsRepository.savePaymentConfig(normalized);
   }, []);
 
+  const restoreSnapshot = useCallback(async (data: KosanSnapshot & { paymentConfig: PaymentConfig }) => {
+    const activeKey = data.activePeriodKey || data.periods[0]?.key || '2026-12';
+    const normalizedPeriods = data.periods.map((p) => ({ ...p, isActive: p.key === activeKey }));
+    const normalizedPayment: PaymentConfig = { ...data.paymentConfig, module: 'kosan' };
+    const snap: KosanSnapshot = {
+      periods: normalizedPeriods,
+      activePeriodKey: activeKey,
+      roomTypes: data.roomTypes,
+      rooms: data.rooms,
+      transactions: data.transactions,
+      skClauses: data.skClauses,
+    };
+
+    setPeriods(snap.periods);
+    setActivePeriodKey(snap.activePeriodKey);
+    setRoomTypes(snap.roomTypes);
+    setRooms(snap.rooms);
+    setTransactions(snap.transactions);
+    setSkClauses(snap.skClauses);
+    setPaymentConfig(normalizedPayment);
+
+    await kosanRepository.restoreAll(snap);
+    await settingsRepository.savePaymentConfig(normalizedPayment);
+    await settingsRepository.setSetting('active_period_key', snap.activePeriodKey);
+  }, []);
+
   return (
     <KosanContext.Provider
       value={{
@@ -598,6 +625,7 @@ export const KosanProvider: React.FC<{ dbReady: boolean; children: React.ReactNo
         addSkClause,
         removeSkClause,
         savePaymentConfig,
+        restoreSnapshot,
       }}
     >
       {children}

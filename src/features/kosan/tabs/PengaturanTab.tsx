@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   CalendarRange,
   ChevronRight,
+  DatabaseBackup,
   FileSignature,
   LogOut,
   PlusSquare,
@@ -20,6 +21,7 @@ interface PengaturanTabProps {
   onOpenRoomTypes: () => void;
   onOpenPaymentConfig: () => void;
   onOpenSkTemplate: () => void;
+  onOpenBackupRestore: () => void;
   onLogout: () => void;
 }
 
@@ -29,6 +31,7 @@ export const PengaturanTab: React.FC<PengaturanTabProps> = ({
   onOpenRoomTypes,
   onOpenPaymentConfig,
   onOpenSkTemplate,
+  onOpenBackupRestore,
   onLogout,
 }) => {
   const { darkMode, toggleDarkMode, activePeriod, roomTypes, paymentConfig, skClauses } = useKosan();
@@ -128,6 +131,23 @@ export const PengaturanTab: React.FC<PengaturanTabProps> = ({
             <div>
               <div className="text-[14.5px] font-bold text-slate-900 dark:text-white">Aturan Surat Perjanjian</div>
               <div className="text-[12px] text-slate-500">{skClauses.length} poin aturan kosan</div>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-slate-400" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenBackupRestore}
+          className="w-full px-4 py-4 flex items-center justify-between text-left cursor-pointer"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 flex items-center justify-center">
+              <DatabaseBackup className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[14.5px] font-bold text-slate-900 dark:text-white">Backup &amp; Restore</div>
+              <div className="text-[12px] text-slate-500">Cadangkan &amp; pulihkan data JSON</div>
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-slate-400" />

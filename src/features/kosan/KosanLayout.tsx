@@ -15,6 +15,7 @@ import { BerandaTab } from './tabs/BerandaTab';
 import { KamarTab } from './tabs/KamarTab';
 import { PengaturanTab } from './tabs/PengaturanTab';
 
+import { BackupRestoreModal } from '@/components/modals/BackupRestoreModal';
 import { PaymentConfigModal } from '@/components/modals/PaymentConfigModal';
 import { QrisZoomModal } from '@/components/modals/QrisZoomModal';
 import { useKosan } from '@/context/KosanContext';
@@ -33,6 +34,7 @@ type KosanModalState =
   | { type: 'roomTypes' }
   | { type: 'paymentConfig' }
   | { type: 'skTemplate' }
+  | { type: 'backupRestore' }
   | null;
 
 export const KosanLayout: React.FC = () => {
@@ -89,6 +91,7 @@ export const KosanLayout: React.FC = () => {
             onOpenRoomTypes={() => setModal({ type: 'roomTypes' })}
             onOpenPaymentConfig={() => setModal({ type: 'paymentConfig' })}
             onOpenSkTemplate={() => setModal({ type: 'skTemplate' })}
+            onOpenBackupRestore={() => setModal({ type: 'backupRestore' })}
             onLogout={handleLogout}
           />
         )}
@@ -164,6 +167,8 @@ export const KosanLayout: React.FC = () => {
       )}
 
       {modal?.type === 'skTemplate' && <SkTemplateModal onClose={() => setModal(null)} />}
+
+      {modal?.type === 'backupRestore' && <BackupRestoreModal onClose={() => setModal(null)} />}
 
       {qrisZoom && (
         <QrisZoomModal qrisImage={qrisZoom.img} holderName={qrisZoom.holder} onClose={() => setQrisZoom(null)} />

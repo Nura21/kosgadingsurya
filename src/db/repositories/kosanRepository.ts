@@ -346,4 +346,79 @@ export const kosanRepository = {
       await dbService.run('INSERT INTO agreement_clauses (sort_order, clause_text) VALUES (?, ?)', [i + 1, clauses[i]]);
     }
   },
+
+  async restoreAll(snapshot: KosanSnapshot): Promise<void> {
+    if (!dbService.isAvailable()) {
+      saveFallbackSnapshot(snapshot);
+      return;
+    }
+
+    await dbService.run('DELETE FROM rent_transactions');
+    await dbService.run('DELETE FROM room_inventory');
+    await dbService.run('DELETE FROM resident_contacts');
+    await dbService.run('DELETE FROM residents');
+    await dbService.run('DELETE FROM rooms');
+    await dbService.run('DELETE FROM room_types');
+    await dbService.run('DELETE FROM periods');
+    await dbService.run('DELETE FROM agreement_clauses');
+
+    for (const p of snapshot.periods) {
+      await dbService.run(
+        'INSERT OR REPLACE INTO periods (month_key, label, start_date, end_date, is_active) VALUES (?, ?, ?, ?, ?)',
+        [p.key, p.label, p.startDate, p.endDate, p.key === snapshot.activePeriodKey ? 1 : 0],
+      );
+    }
+
+    for (const rt of snapshot.roomTypes) {
+      await dbService.run(
+        'INSERT OR REPLACE INTO room_types (id, name, price, description, default_items_json) VALUES (?, ?, ?, ?, ?)',
+        [rt.id, rt.name, rt.price, rt.desc, JSON.stringify(rt.defaultItems)],
+      );
+    }
+
+    for (const r of snapshot.rooms) {
+      await dbService.run(
+        `INSERT OR REPLACE INTO rooms (id, building, floor, type_id, occupied, sk_signed, sk_signature_b64, sk_signed_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [r.id, r.building, r.floor, r.typeId, r.occupied ? 1 : 0, r.skSigned ? 1 : 0, r.skSignatureData, r.skSignedAt],
+      );
+
+      if (r.occupied && r.resident) {
+        await dbService.run(
+          `INSERT OR REPLACE INTO residents (room_id, name, phone, job, due_day, check_in_date)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [r.id, r.resident.name, r.resident.phone, r.resident.job, r.dueDay, r.resident.checkIn],
+        );
+      }
+
+      for (const c of r.contacts) {
+        await dbService.run(
+          'INSERT OR REPLACE INTO resident_contacts (id, room_id, name, relation, phone) VALUES (?, ?, ?, ?, ?)',
+          [c.id, r.id, c.name, c.relation, c.phone],
+        );
+      }
+
+      for (const inv of r.inventory) {
+        await dbService.run(
+          'INSERT OR REPLACE INTO room_inventory (id, room_id, item_name, qty, condition) VALUES (?, ?, ?, ?, ?)',
+          [inv.id, r.id, inv.name, inv.qty, inv.condition],
+        );
+      }
+    }
+
+    for (const tx of snapshot.transactions) {
+      await dbService.run(
+        `INSERT OR REPLACE INTO rent_transactions (id, month_key, room_id, resident_name, amount, status, method, paid_date, proof_image_b64)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [tx.id, tx.monthKey, tx.roomId, tx.residentName, tx.amount, tx.status, tx.method, tx.date, tx.proof],
+      );
+    }
+
+    for (let i = 0; i < snapshot.skClauses.length; i++) {
+      await dbService.run('INSERT INTO agreement_clauses (sort_order, clause_text) VALUES (?, ?)', [
+        i + 1,
+        snapshot.skClauses[i],
+      ]);
+    }
+  },
 };

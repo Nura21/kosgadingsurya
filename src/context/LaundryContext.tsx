@@ -42,6 +42,7 @@ interface LaundryContextValue {
   markOrderPaid: (orderId: string, method: PaymentMethod, payDateIso: string, proof: string | null) => void;
   revertOrderPaid: (orderId: string) => void;
   savePaymentConfig: (config: PaymentConfig) => void;
+  restoreSnapshot: (data: LaundrySnapshot & { paymentConfig: PaymentConfig }) => Promise<void>;
 }
 
 const LaundryContext = createContext<LaundryContextValue | null>(null);
@@ -231,6 +232,25 @@ export const LaundryProvider: React.FC<{ dbReady: boolean; children: React.React
     void settingsRepository.savePaymentConfig(normalized);
   }, []);
 
+  const restoreSnapshot = useCallback(async (data: LaundrySnapshot & { paymentConfig: PaymentConfig }) => {
+    const normalizedPayment: PaymentConfig = { ...data.paymentConfig, module: 'laundry' };
+    const snap: LaundrySnapshot = {
+      varsKiloan: data.varsKiloan,
+      varsSatuan: data.varsSatuan,
+      satuanItems: data.satuanItems,
+      orders: data.orders,
+    };
+
+    setVarsKiloan(snap.varsKiloan);
+    setVarsSatuan(snap.varsSatuan);
+    setSatuanItems(snap.satuanItems);
+    setOrders(snap.orders);
+    setPaymentConfig(normalizedPayment);
+
+    await laundryRepository.restoreAll(snap);
+    await settingsRepository.savePaymentConfig(normalizedPayment);
+  }, []);
+
   return (
     <LaundryContext.Provider
       value={{
@@ -256,6 +276,7 @@ export const LaundryProvider: React.FC<{ dbReady: boolean; children: React.React
         markOrderPaid,
         revertOrderPaid,
         savePaymentConfig,
+        restoreSnapshot,
       }}
     >
       {children}

@@ -10,6 +10,7 @@ import { LaundryPengaturanTab } from './tabs/LaundryPengaturanTab';
 import { PesananTab } from './tabs/PesananTab';
 
 import { InteractiveWaves } from '@/components/common/InteractiveWaves';
+import { BackupRestoreModal } from '@/components/modals/BackupRestoreModal';
 import { PaymentConfigModal } from '@/components/modals/PaymentConfigModal';
 import { QrisZoomModal } from '@/components/modals/QrisZoomModal';
 import { useLaundry } from '@/context/LaundryContext';
@@ -21,6 +22,7 @@ type LaundryModalState =
   | { type: 'addOrder' }
   | { type: 'vars' }
   | { type: 'paymentConfig' }
+  | { type: 'backupRestore' }
   | { type: 'payOrder'; orderId: string }
   | { type: 'viewProof'; orderId: string }
   | null;
@@ -65,6 +67,7 @@ export const LaundryLayout: React.FC = () => {
           <LaundryPengaturanTab
             onOpenVars={() => setModal({ type: 'vars' })}
             onOpenPaymentConfig={() => setModal({ type: 'paymentConfig' })}
+            onOpenBackupRestore={() => setModal({ type: 'backupRestore' })}
             onLogout={handleLogout}
           />
         )}
@@ -118,6 +121,8 @@ export const LaundryLayout: React.FC = () => {
           onClose={() => setModal(null)}
         />
       )}
+
+      {modal?.type === 'backupRestore' && <BackupRestoreModal onClose={() => setModal(null)} />}
 
       {modal?.type === 'payOrder' && <LaundryPayModal orderId={modal.orderId} onClose={() => setModal(null)} />}
 

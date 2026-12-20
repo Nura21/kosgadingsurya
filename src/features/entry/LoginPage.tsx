@@ -1,4 +1,4 @@
-import { ArrowLeft, Eye, EyeOff, Lock, User } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -6,6 +6,9 @@ import logoLaundry from '@/assets/logos/logo-christ-laundry-512.png';
 import logoKgs from '@/assets/logos/logo-kgs-c1-512.png';
 import { InteractiveWaves } from '@/components/common/InteractiveWaves';
 import type { AppModule } from '@/types/models';
+
+const ADMIN_EMAIL = 'admin@gadingsurya.id';
+const ADMIN_PASSWORD = 'gadingsurya2026';
 
 export const LoginPage: React.FC = () => {
   const { module } = useParams<{ module: string }>();
@@ -16,12 +19,19 @@ export const LoginPage: React.FC = () => {
   const modTitle = isKosan ? 'Kosan Gading Surya' : 'Christ Laundry';
   const modLogo = isKosan ? logoKgs : logoLaundry;
 
-  const [email, setEmail] = useState(isKosan ? 'kosan@gadingsurya.id' : 'laundry@gadingsurya.id');
-  const [password, setPassword] = useState('gadingsurya2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
+      setErrorMsg('Email atau kata sandi salah.');
+      return;
+    }
+    setErrorMsg(null);
     navigate(isKosan ? '/kosan' : '/laundry', { replace: true });
   };
 
@@ -49,6 +59,16 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-2xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 flex items-center gap-2 text-[13px] font-bold text-rose-600"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
           <div>
             <label htmlFor="loginEmail" className="block text-[12px] font-bold text-slate-600 mb-1.5">
               Email / Username
@@ -57,9 +77,14 @@ export const LoginPage: React.FC = () => {
               <User className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="loginEmail"
-                type="text"
+                type="email"
+                autoComplete="username"
+                placeholder="admin@gadingsurya.id"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
                 required
                 className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-[14.5px] font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
@@ -75,8 +100,13 @@ export const LoginPage: React.FC = () => {
               <input
                 id="loginPass"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Masukkan kata sandi"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
                 required
                 className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-[14.5px] font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />

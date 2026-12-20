@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 
+const ADMIN_EMAIL = 'admin@gadingsurya.id';
+const ADMIN_PASS = 'gadingsurya2026';
+
 test.describe('Kosan Gading Surya & Christ Laundry Super-App', () => {
-  test('entry flow and Kosan module navigation + per-module dark mode', async ({ page }) => {
+  test('entry flow, unified login validation, Kosan navigation, dark mode & Backup/Restore', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByAltText('Kosan Gading Surya')).toBeVisible();
 
@@ -11,6 +14,16 @@ test.describe('Kosan Gading Surya & Christ Laundry Super-App', () => {
 
     await page.getByText('Manajemen Kosan').click();
     await expect(page.getByRole('button', { name: 'Kembali' })).toBeVisible();
+
+    // Invalid credentials should show error
+    await page.getByLabel('Email / Username').fill('wrong@gadingsurya.id');
+    await page.getByLabel('Kata Sandi').fill('invalid');
+    await page.getByRole('button', { name: 'Masuk' }).click();
+    await expect(page.getByRole('alert')).toContainText('Email atau kata sandi salah.');
+
+    // Valid unified admin credentials
+    await page.getByLabel('Email / Username').fill(ADMIN_EMAIL);
+    await page.getByLabel('Kata Sandi').fill(ADMIN_PASS);
     await page.getByRole('button', { name: 'Masuk' }).click();
 
     // Kosan Beranda
@@ -22,38 +35,49 @@ test.describe('Kosan Gading Surya & Christ Laundry Super-App', () => {
     await page.getByRole('button', { name: 'Ganti Mode Gelap' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
 
-    // Kamar tab & Room Detail 4 sub-tabs
+    // Kamar tab & Room Detail
     await page.getByRole('button', { name: 'Kamar' }).click();
     await expect(page.getByText('505')).toBeVisible();
     await page.getByText('Raka Pratama').click();
     await expect(page.getByText('Kamar 501')).toBeVisible();
     await page.getByRole('button', { name: 'Tutup' }).click();
 
-    // Logout returns to Hub in Light Mode
+    // Pengaturan -> Backup & Restore modal
     await page.getByRole('button', { name: 'Pengaturan' }).click();
+    await page.getByText('Backup & Restore').click();
+    await expect(page.getByText('Unduh File Backup (.json)')).toBeVisible();
+    await page.getByRole('button', { name: 'Tutup' }).click();
+
+    // Logout returns to Hub in Light Mode
     await page.getByRole('button', { name: 'Keluar' }).click();
     await page.getByRole('button', { name: 'Ya, Keluar' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
   });
 
-  test('Laundry module: add mixed Kiloan + Satuan order & Pengaturan isolation', async ({ page }) => {
+  test('Laundry module: unified login, mixed Kiloan + Satuan order & Backup/Restore', async ({ page }) => {
     await page.goto('/login/laundry');
     await expect(page.getByAltText('Christ Laundry')).toBeVisible();
+
+    await page.getByLabel('Email / Username').fill(ADMIN_EMAIL);
+    await page.getByLabel('Kata Sandi').fill(ADMIN_PASS);
     await page.getByRole('button', { name: 'Masuk' }).click();
 
     await expect(page.getByText('Manajemen Laundry')).toBeVisible();
     await page.getByRole('button', { name: 'Tambah' }).click();
     await expect(page.getByText('Tambah Pesanan')).toBeVisible();
 
-    // Add Satuan item alongside default Kiloan item
     await page.getByRole('button', { name: 'Satuan' }).click();
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByText('Belum Bayar')).toBeVisible();
 
-    // Pengaturan strictly shows Layanan & Tarif and Rekening & QRIS
+    // Pengaturan shows Layanan & Tarif, Rekening & QRIS, and Backup & Restore
     await page.getByRole('button', { name: 'Pengaturan' }).click();
     await expect(page.getByText('Layanan & Tarif')).toBeVisible();
     await expect(page.getByText('Rekening & QRIS')).toBeVisible();
+    await expect(page.getByText('Backup & Restore')).toBeVisible();
+
+    await page.getByText('Backup & Restore').click();
+    await expect(page.getByText('Unduh File Backup (.json)')).toBeVisible();
   });
 
   test('PWA manifest, Service Worker, and offline SQLite WASM assets work properly', async ({ page, request }) => {
@@ -79,7 +103,6 @@ test.describe('Kosan Gading Surya & Christ Laundry Super-App', () => {
       });
       expect(swReady).toBe(true);
 
-      // Reload once so Service Worker controls the page, then verify 100% offline navigation
       await page.reload({ waitUntil: 'networkidle' });
       await page.context().setOffline(true);
       try {
