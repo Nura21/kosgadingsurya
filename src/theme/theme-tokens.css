@@ -1,0 +1,51 @@
+/* Kosan Gading Surya & Christ Laundry — Ionic React + Tailwind Design Tokens */
+:root {
+  /* Core Brand & Ocean Palette */
+  --kgs-navy-950: #030917;
+  --kgs-navy-900: #071A33;
+  --kgs-navy-800: #0F2F56;
+  --kgs-ocean-700: #0C4A6E;
+  --kgs-sky-600: #0284C7;
+  --kgs-sky-500: #0EA5E9;
+  --kgs-sky-400: #38BDF8;
+  --kgs-amber-500: #F59E0B;
+  --kgs-emerald-600: #059669;
+  --kgs-rose-600: #E11D48;
+
+  /* Light Mode Surfaces */
+  --kgs-bg: #F7F9FC;
+  --kgs-surface: #FFFFFF;
+  --kgs-border: #E2E8F0;
+  --kgs-text: #0F172A;
+  --kgs-text-muted: #64748B;
+
+  /* Ionic Variable Mapping */
+  --ion-color-primary: #0284C7;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-background-color: var(--kgs-bg);
+  --ion-text-color: var(--kgs-text);
+  --ion-font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+
+  /* Hero Gradients */
+  --kgs-hero-day: linear-gradient(135deg, #071A33 0%, #0F2F56 55%, #0C4A6E 100%);
+  --kgs-hero-night: linear-gradient(135deg, #030917 0%, #0A1B38 55%, #0F2E5A 100%);
+
+  /* Radius & Elevation */
+  --kgs-radius-card: 24px;
+  --kgs-radius-hero: 26px;
+  --kgs-radius-btn: 16px;
+}
+
+.dark {
+  --kgs-bg: #0B111E;
+  --kgs-surface: #0F172A;
+  --kgs-border: #1E293B;
+  --kgs-text: #F8FAFC;
+  --kgs-text-muted: #94A3B8;
+  --ion-background-color: var(--kgs-bg);
+  --ion-text-color: var(--kgs-text);
+}
+
+/* Zero-blink & Native Touch Feel */
+* { -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }

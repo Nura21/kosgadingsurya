@@ -35,3 +35,9 @@ yarn-error.log*
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Signing keys & CI build outputs (NEVER commit keystores!)
+*.keystore
+*.jks
+/artifacts-android/
+/ios/*.ipa

@@ -1,5 +1,7 @@
 {
-  "name": "kgs",
-  "integrations": {},
+  "name": "Kosan Gading Surya",
+  "integrations": {
+    "capacitor": {}
+  },
   "type": "react-vite"
 }

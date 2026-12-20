@@ -1,79 +1,81 @@
-import {
-  IonApp,
-  IonIcon,
-  IonLabel,
-  IonRouterOutlet,
-  IonTabBar,
-  IonTabButton,
-  IonTabs,
-  setupIonicReact,
-} from '@ionic/react';
-import { IonReactRouter } from '@ionic/react-router';
-import { ellipse, square, triangle } from 'ionicons/icons';
-import { Navigate, Route } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { IonApp, setupIonicReact } from '@ionic/react';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
-import Tab1 from './pages/Tab1';
-import Tab2 from './pages/Tab2';
-import Tab3 from './pages/Tab3';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { PickerSheet } from '@/components/common/PickerSheet';
+import { ToastBanner } from '@/components/common/ToastBanner';
+import { AppProviders } from '@/context/AppProviders';
+import { useKosan } from '@/context/KosanContext';
+import { useLaundry } from '@/context/LaundryContext';
+import { HubPage } from '@/features/entry/HubPage';
+import { LoginPage } from '@/features/entry/LoginPage';
+import { SplashPage } from '@/features/entry/SplashPage';
+import { KosanLayout } from '@/features/kosan/KosanLayout';
+import { LaundryLayout } from '@/features/laundry/LaundryLayout';
 
-/* Core CSS required for Ionic components to work properly */
+/* Core Ionic CSS (loaded before Tailwind so utility classes take precedence) */
 import '@ionic/react/css/core.css';
 
-/* Basic CSS for apps built with Ionic */
-import '@ionic/react/css/normalize.css';
-import '@ionic/react/css/structure.css';
-import '@ionic/react/css/typography.css';
-
-/* Optional CSS utils that can be commented out */
-import '@ionic/react/css/padding.css';
-import '@ionic/react/css/float-elements.css';
-import '@ionic/react/css/text-alignment.css';
-import '@ionic/react/css/text-transformation.css';
-import '@ionic/react/css/flex-utils.css';
-import '@ionic/react/css/display.css';
-
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* import '@ionic/react/css/palettes/dark.always.css'; */
-/* import '@ionic/react/css/palettes/dark.class.css'; */
-import '@ionic/react/css/palettes/dark.system.css';
-
-/* Theme variables */
+/* Design Tokens & Tailwind Global Styles */
 import './theme/variables.css';
+import './theme/global.css';
 
-setupIonicReact();
+setupIonicReact({
+  mode: 'ios',
+  animated: false,
+});
+
+const AppShell: React.FC = () => {
+  const location = useLocation();
+  const kosan = useKosan();
+  const laundry = useLaundry();
+
+  const isDark =
+    (location.pathname.startsWith('/kosan') && kosan.darkMode) ||
+    (location.pathname.startsWith('/laundry') && laundry.darkMode);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+
+    if (Capacitor.isNativePlatform()) {
+      void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => undefined);
+    }
+  }, [isDark]);
+
+  return (
+    <div className="app-shell-stage">
+      <div className="app-viewport">
+        <Routes>
+          <Route path="/splash" element={<SplashPage />} />
+          <Route path="/hub" element={<HubPage />} />
+          <Route path="/login/:module" element={<LoginPage />} />
+          <Route path="/kosan" element={<KosanLayout />} />
+          <Route path="/laundry" element={<LaundryLayout />} />
+          <Route path="/" element={<Navigate to="/splash" replace />} />
+          <Route path="*" element={<Navigate to="/splash" replace />} />
+        </Routes>
+      </div>
+
+      <PickerSheet />
+      <ConfirmDialog />
+      <ToastBanner />
+    </div>
+  );
+};
 
 const App: React.FC = () => (
   <IonApp>
-    <IonReactRouter>
-      <IonTabs>
-        <IonRouterOutlet>
-          <Route path="/tab1" element={<Tab1 />} />
-          <Route path="/tab2" element={<Tab2 />} />
-          <Route path="/tab3" element={<Tab3 />} />
-          <Route path="/" element={<Navigate to="/tab1" replace />} />
-        </IonRouterOutlet>
-        <IonTabBar slot="bottom">
-          <IonTabButton tab="tab1" href="/tab1">
-            <IonIcon aria-hidden="true" icon={triangle} />
-            <IonLabel>Tab 1</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="tab2" href="/tab2">
-            <IonIcon aria-hidden="true" icon={ellipse} />
-            <IonLabel>Tab 2</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="tab3" href="/tab3">
-            <IonIcon aria-hidden="true" icon={square} />
-            <IonLabel>Tab 3</IonLabel>
-          </IonTabButton>
-        </IonTabBar>
-      </IonTabs>
-    </IonReactRouter>
+    <AppProviders>
+      <BrowserRouter
+        basename={import.meta.env.BASE_URL}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <AppShell />
+      </BrowserRouter>
+    </AppProviders>
   </IonApp>
 );
 
